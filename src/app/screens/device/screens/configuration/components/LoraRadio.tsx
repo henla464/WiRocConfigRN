@@ -193,29 +193,18 @@ export default function LoraRadio({
   const isNarrowChannel = isNarrowLoraChannel(channel);
 
   const isMeshMode = isMeshLoraMode(loraMode);
-  // hidden in the mesh modes, so they must not keep stale values either
-  React.useEffect(() => {
-    if (!isMeshMode) {
-      return;
-    }
-    if (drf1268dsCompatMode) {
+
+  const selectLoraMode = (mode: LoraMode) => {
+    setLoraMode(mode);
+    // These are hidden in the mesh modes, so they must not keep stale values
+    // when leaving/entering them. Only touch them on an active mode change -
+    // adjusting them on load would make the form dirty right away.
+    if (isMeshLoraMode(mode)) {
       setDrf1268dsCompatMode(false);
-    }
-    if (listenOnly) {
       setListenOnly(false);
-    }
-    if (!acknowledgementRequested) {
       setAcknowledgementRequested(true);
     }
-  }, [
-    isMeshMode,
-    drf1268dsCompatMode,
-    listenOnly,
-    acknowledgementRequested,
-    setDrf1268dsCompatMode,
-    setListenOnly,
-    setAcknowledgementRequested,
-  ]);
+  };
 
   const modeOptions = [
     {value: 'RECEIVER', label: t('Mottagare'), icon: 'login'},
@@ -454,7 +443,7 @@ export default function LoraRadio({
                 title={item.label}
                 leadingIcon={item.icon}
                 onPress={() => {
-                  setLoraMode(item.value as LoraMode);
+                  selectLoraMode(item.value as LoraMode);
                 }}
               />
             ))}

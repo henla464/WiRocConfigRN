@@ -137,6 +137,8 @@ export const getters = {
 
   'roc/enabled': booleanGetter(),
 
+  'mcp/longpoll/enabled': booleanGetter(),
+
   'network/tailscale/prefs': stringGetter(),
 };
 
@@ -214,6 +216,8 @@ export const setters = {
   'network/tailscale/login': tailscaleLoginSetter(),
 
   'roc/enabled': booleanSetter(),
+
+  'mcp/longpoll/enabled': booleanSetter(),
 
   setting: settingSetter(),
 };

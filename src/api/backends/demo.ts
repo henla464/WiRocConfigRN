@@ -63,7 +63,10 @@ class DemoDevice {
     }
 
     if (propertyName === 'network/connectwifi') {
-      const newWifiList = chunk(this.demoData['network/listwifi']!.split('\n'), 3)
+      const newWifiList = chunk(
+        this.demoData['network/listwifi']!.split('\n'),
+        3,
+      )
         .map(([networkName, connected, rssi]) => ({
           networkName,
           isConnected: connected === 'yes',
@@ -88,7 +91,10 @@ class DemoDevice {
     }
 
     if (propertyName === 'network/disconnectwifi') {
-      const newWifiList = chunk(this.demoData['network/listwifi']!.split('\n'), 3)
+      const newWifiList = chunk(
+        this.demoData['network/listwifi']!.split('\n'),
+        3,
+      )
         .map(([networkName, connected, rssi]) => ({
           networkName,
           isConnected: connected === 'yes',
@@ -128,14 +134,18 @@ class DemoDevice {
     }
 
     if (propertyName === 'setting') {
-      const updated = [
-        ...JSON.parse(this.demoData.settings!).settings,
-        {
-          Key: values[0],
-          Value: values[1],
-        },
-      ];
-      this.demoData.settings = JSON.stringify({settings: updated});
+      const [key, value] = values;
+      const settings = JSON.parse(this.demoData.settings!).settings as {
+        Key: string;
+        Value: string;
+      }[];
+      const existing = settings.find(setting => setting.Key === key);
+      if (existing) {
+        existing.Value = value;
+      } else {
+        settings.push({Key: key, Value: value});
+      }
+      this.demoData.settings = JSON.stringify({settings});
       return values.join('\t');
     }
 
@@ -289,7 +299,8 @@ class DemoDevice {
       this.demoData['network/wifimesh/enabled'] = values[0];
       if (values[0] === '1') {
         const nodeNumber = this.demoData['network/wifimesh/nodenumber'] || '1';
-        this.demoData['network/wifimesh/ipaddress'] = `192.168.25.${nodeNumber}`;
+        this.demoData['network/wifimesh/ipaddress'] =
+          `192.168.25.${nodeNumber}`;
         this.demoData['network/wifimesh/interfacecreated'] = '1';
         this.demoData['network/wifimesh/mac'] = '02:00:00:00:00:01';
       } else {
@@ -300,8 +311,10 @@ class DemoDevice {
       this.onPropertiesChangesSubscribers.forEach(callback => {
         callback({
           'network/wifimesh/enabled': values[0],
-          'network/wifimesh/ipaddress': this.demoData['network/wifimesh/ipaddress'],
-          'network/wifimesh/interfacecreated': this.demoData['network/wifimesh/interfacecreated'],
+          'network/wifimesh/ipaddress':
+            this.demoData['network/wifimesh/ipaddress'],
+          'network/wifimesh/interfacecreated':
+            this.demoData['network/wifimesh/interfacecreated'],
           'network/wifimesh/mac': this.demoData['network/wifimesh/mac'],
         });
       });
@@ -317,7 +330,8 @@ class DemoDevice {
       this.onPropertiesChangesSubscribers.forEach(callback => {
         callback({
           'network/wifimesh/nodenumber': values[0],
-          'network/wifimesh/ipaddress': this.demoData['network/wifimesh/ipaddress'],
+          'network/wifimesh/ipaddress':
+            this.demoData['network/wifimesh/ipaddress'],
         });
       });
       return values[0];
@@ -361,10 +375,12 @@ class DemoDevice {
 
     if (propertyName === 'upgradewirocpython') {
       this.demoData['device/version/wirocpython'] =
-        values[0].match(/v?(.*)/)?.[1] ?? this.demoData['device/version/wirocpython'];
+        values[0].match(/v?(.*)/)?.[1] ??
+        this.demoData['device/version/wirocpython'];
       this.onPropertiesChangesSubscribers.forEach(callback => {
         callback({
-          'device/version/wirocpython': this.demoData['device/version/wirocpython'],
+          'device/version/wirocpython':
+            this.demoData['device/version/wirocpython'],
         });
       });
       return 'OK';
@@ -372,10 +388,12 @@ class DemoDevice {
 
     if (propertyName === 'upgradewirocble') {
       this.demoData['device/version/wirocbleapi'] =
-        values[0].match(/v?(.*)/)?.[1] ?? this.demoData['device/version/wirocbleapi'];
+        values[0].match(/v?(.*)/)?.[1] ??
+        this.demoData['device/version/wirocbleapi'];
       this.onPropertiesChangesSubscribers.forEach(callback => {
         callback({
-          'device/version/wirocbleapi': this.demoData['device/version/wirocbleapi'],
+          'device/version/wirocbleapi':
+            this.demoData['device/version/wirocbleapi'],
         });
       });
       return 'OK';
@@ -475,8 +493,14 @@ class DemoDevice {
             SINo: parseInt(options.siCardNo, 10),
             NoOfSendTries: 0,
             Type: 'TestPunch',
-            RSSI: typeName === 'LORA' || typeName === 'SRR' ? Math.floor(Math.random() * 40) - 120 : 0,
-            SNR: typeName === 'LORA' || typeName === 'SRR' ? Math.floor(Math.random() * 10) : 0,
+            RSSI:
+              typeName === 'LORA' || typeName === 'SRR'
+                ? Math.floor(Math.random() * 40) - 120
+                : 0,
+            SNR:
+              typeName === 'LORA' || typeName === 'SRR'
+                ? Math.floor(Math.random() * 10)
+                : 0,
             Time: new Date().toISOString(),
             SubSecond: Math.floor(Math.random() * 256),
             TypeName: typeName,

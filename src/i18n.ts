@@ -147,8 +147,7 @@ export const resources = {
         'Punches are sent with Lora messages that carry the SI subsecond. Both ends must support it',
       'Stämplingar skickas utan SI-subsekund':
         'Punches are sent without SI subsecond',
-      'Öka SI-nummer för varje stämpling':
-        'Increment SI number for each punch',
+      'Öka SI-nummer för varje stämpling': 'Increment SI number for each punch',
       Aktivera: 'Enable',
       SRR: 'SRR',
       Radiofunktion: 'Radio function',
@@ -246,6 +245,10 @@ export const resources = {
         'Access granted to {{device}} for {{user}}',
       'Kunde inte bevilja åtkomst: ': 'Could not grant access: ',
       'Ge åtkomst till enhet': 'Grant device access',
+      'Fjärrstyrning från monitor': 'Remote control from monitor',
+      'Låter enheten hämta kommandon från monitor.wiroc.se. Aktivera endast på en enhet per nätverk.':
+        'Lets the device fetch commands from monitor.wiroc.se. Enable on only one device per network.',
+      'Hämta kommandon': 'Fetch commands',
       'SI-nummer': 'SI card number',
       Antal: 'Number',
       Intervall: 'Interval',
@@ -399,8 +402,7 @@ export const resources = {
         'Stämplingar skickas med Lora-meddelanden som innehåller SI-subsekund. Båda ändarna måste stödja det',
       'Stämplingar skickas utan SI-subsekund':
         'Stämplingar skickas utan SI-subsekund',
-      'Öka SI-nummer för varje stämpling':
-        'Öka SI-nummer för varje stämpling',
+      'Öka SI-nummer för varje stämpling': 'Öka SI-nummer för varje stämpling',
       Aktivera: 'Aktivera',
       SRR: 'SRR',
       Radiofunktion: 'Radiofunktion',
@@ -580,6 +582,10 @@ export const resources = {
         'Åtkomst beviljad till {{device}} för {{user}}',
       'Kunde inte bevilja åtkomst: ': 'Kunde inte bevilja åtkomst: ',
       'Ge åtkomst till enhet': 'Ge åtkomst till enhet',
+      'Fjärrstyrning från monitor': 'Fjärrstyrning från monitor',
+      'Låter enheten hämta kommandon från monitor.wiroc.se. Aktivera endast på en enhet per nätverk.':
+        'Låter enheten hämta kommandon från monitor.wiroc.se. Aktivera endast på en enhet per nätverk.',
+      'Hämta kommandon': 'Hämta kommandon',
       'SI-nummer': 'SI-nummer',
       Antal: 'Antal',
       Intervall: 'Intervall',

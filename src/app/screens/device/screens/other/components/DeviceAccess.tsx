@@ -1,13 +1,24 @@
 import React, {useState} from 'react';
 import {StyleSheet} from 'react-native';
-import {Button, Text, TextInput} from 'react-native-paper';
+import {
+  Button,
+  Divider,
+  List,
+  Switch,
+  Text,
+  TextInput,
+} from 'react-native-paper';
 import {useTranslation} from 'react-i18next';
 
 import {KeyboardAvoidingContainer} from '@lib/components/KeyboardAvoidingContainer';
 import {KeyboardAwareScrollView} from '@lib/components/KeyboardAwareScrollView';
+import SaveBanner from '@lib/components/SaveBanner';
 import {useActiveWiRocDevice} from '@lib/hooks/useActiveWiRocDevice';
 import {useNotify} from '@lib/hooks/useNotify';
-import {useWiRocPropertyQuery} from '@lib/hooks/useWiRocPropertyQuery';
+import {
+  useWiRocPropertyMutation,
+  useWiRocPropertyQuery,
+} from '@lib/hooks/useWiRocPropertyQuery';
 import {useStore} from '@store/index';
 
 const configObj = require('../../../../../../../config/config.json');
@@ -26,6 +37,32 @@ export default function DeviceAccess() {
     state => state.wiRocDevices[deviceId]?.bleConnection?.status,
   );
   const isConnected = bleConnectionStatus === 'connected';
+
+  const {data: savedLongPoll, isLoading: isLoadingLongPoll} =
+    useWiRocPropertyQuery(deviceId, 'mcp/longpoll/enabled', {
+      defaultValue: false,
+    });
+
+  const [pendingLongPoll, setPendingLongPoll] = useState<boolean | null>(null);
+  const isLongPollDirty =
+    pendingLongPoll !== null && pendingLongPoll !== savedLongPoll;
+  const longPollValue =
+    (isLongPollDirty ? pendingLongPoll : savedLongPoll) ?? false;
+
+  const {mutate: updateLongPoll, isPending: isSavingLongPoll} =
+    useWiRocPropertyMutation(deviceId, 'mcp/longpoll/enabled', {
+      onError: () => {
+        notify({type: 'error', message: t('Kunde inte uppdatera')});
+      },
+    });
+
+  const saveLongPoll = () => {
+    updateLongPoll(longPollValue, {
+      onSuccess: () => setPendingLongPoll(null),
+    });
+  };
+
+  const [bannerTop, setBannerTop] = useState(0);
 
   const grantAccess = async () => {
     if (!email || !password) {
@@ -82,8 +119,15 @@ export default function DeviceAccess() {
 
   return (
     <KeyboardAvoidingContainer style={styles.scrollView}>
+      <SaveBanner
+        visible={isLongPollDirty}
+        save={saveLongPoll}
+        reload={() => setPendingLongPoll(null)}
+        onHideAnimationFinished={() => setBannerTop(0)}
+        onShowAnimationFinished={() => setBannerTop(133)}
+      />
       <KeyboardAwareScrollView
-        style={styles.scrollView}
+        style={[styles.scrollView, {marginTop: bannerTop}]}
         contentContainerStyle={styles.container}>
         <Text style={styles.explanation}>
           {t(
@@ -118,6 +162,28 @@ export default function DeviceAccess() {
           style={styles.button}>
           {t('Ge åtkomst till enhet')}
         </Button>
+        <Divider style={styles.divider} />
+        <Text style={styles.sectionTitle}>
+          {t('Fjärrstyrning från monitor')}
+        </Text>
+        <Text style={styles.explanation}>
+          {t(
+            'Låter enheten hämta kommandon från monitor.wiroc.se. Aktivera endast på en enhet per nätverk.',
+          )}
+        </Text>
+        <List.Item
+          title={t('Hämta kommandon')}
+          description={longPollValue ? t('På') : t('Av')}
+          left={props => <List.Icon {...props} icon="remote" />}
+          right={props => (
+            <Switch
+              {...props}
+              value={longPollValue}
+              disabled={!isConnected || isLoadingLongPoll || isSavingLongPoll}
+              onValueChange={value => setPendingLongPoll(value)}
+            />
+          )}
+        />
       </KeyboardAwareScrollView>
     </KeyboardAvoidingContainer>
   );
@@ -142,6 +208,14 @@ const styles = StyleSheet.create({
     color: '#424242',
     marginBottom: 24,
     lineHeight: 20,
+  },
+  divider: {
+    marginVertical: 24,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 8,
   },
   input: {
     marginBottom: 16,

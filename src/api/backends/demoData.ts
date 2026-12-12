@@ -459,4 +459,6 @@ export const demoData: Readonly<Partial<Record<GettablePropName, string>>> = {
   }),
 
   'roc/enabled': '0',
+
+  'mcp/longpoll/enabled': '0',
 };
